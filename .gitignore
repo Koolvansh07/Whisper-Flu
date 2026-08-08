@@ -1,0 +1,7 @@
+node_modules
+*.wav
+whisper.cpp/build/
+whisper.cpp/models/
+.env
+dist-react/
+dist/
