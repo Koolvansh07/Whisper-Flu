@@ -53,7 +53,7 @@ cd whisper.cpp
   cmake -B build
   cmake --build build --config Release
   ```
-  *(Note: The app expects the executable at `whisper.cpp/main.exe` or `whisper.cpp/whisper-cli.exe`. Copy the generated `.exe` from the build folder into the `whisper.cpp` root if necessary).*
+  *(Note: The app will automatically locate the built executable in the `build/bin` or `build/bin/Release` folder. You do not need to manually move the `.exe` file anymore!)*
 
 ### 3. Download the model
 Still inside the `whisper.cpp` directory, download the base English model:
