@@ -48,39 +48,74 @@ function updateState(state, message = '') {
 function startRecording() {
   if (isRecording) return;
   isRecording = true;
-  updateState('recording');
-  
-  // Use SoX to record audio.
-  let command;
-  if (process.platform === 'win32') {
-    const localSox = path.join(__dirname, 'sox', 'sox.exe');
-    const soxExe = fs.existsSync(localSox) ? `"${localSox}"` : 'sox';
-    command = `${soxExe} -t waveaudio default -r 16000 -c 1 -b 16 "${audioFilePath}"`;
-  } else {
-    command = `rec -r 16000 -c 1 -b 16 "${audioFilePath}"`;
-  }
+  updateState("recording");
 
-  recordProcess = spawn(command, { shell: true });
-  
-  recordProcess.on('error', (err) => {
-    console.error('Recording error:', err);
-    updateState('error', 'Recording failed (Is SoX installed?)');
+  // Remove stale file so we never transcribe a previous take
+  try {
+    fs.unlinkSync(audioFilePath);
+  } catch (_) {}
+
+  const isWin = process.platform === "win32";
+  const exe = isWin
+    ? fs.existsSync(path.join(__dirname, "sox", "sox.exe"))
+      ? path.join(__dirname, "sox", "sox.exe")
+      : "sox"
+    : "rec";
+  const args = isWin
+    ? [
+        "-t",
+        "waveaudio",
+        "default",
+        "-r",
+        "16000",
+        "-c",
+        "1",
+        "-b",
+        "16",
+        audioFilePath,
+      ]
+    : ["-r", "16000", "-c", "1", "-b", "16", audioFilePath];
+
+  recordProcess = spawn(exe, args); // no shell
+
+  recordProcess.stderr.on("data", (d) => console.error("[sox]", d.toString()));
+
+  recordProcess.on("error", (err) => {
+    // Now this actually fires on ENOENT (sox/rec not installed)
+    console.error("Recording error:", err);
+    updateState(
+      "error",
+      "Recording failed — is SoX installed? (brew install sox)"
+    );
     isRecording = false;
+    recordProcess = null;
+  });
+}
+
+function stopRecordProcess() {
+  return new Promise((resolve) => {
+    if (!recordProcess) return resolve();
+    recordProcess.once("close", resolve); // wait for SoX to flush + exit
+    if (process.platform === "win32") {
+      try {
+        execSync(`taskkill /pid ${recordProcess.pid} /f /t`);
+      } catch (_) {}
+    } else {
+      recordProcess.kill("SIGINT");
+    }
+    recordProcess = null;
   });
 }
 
 async function stopRecording() {
   if (!isRecording) return;
   isRecording = false;
-  
-  if (recordProcess) {
-    // On Windows, taskkill is needed to properly stop shell-spawned processes
-    if (process.platform === 'win32') {
-      execSync(`taskkill /pid ${recordProcess.pid} /f /t`);
-    } else {
-      recordProcess.kill('SIGINT');
-    }
-    recordProcess = null;
+
+  await stopRecordProcess();
+
+  if (!fs.existsSync(audioFilePath) || fs.statSync(audioFilePath).size < 1000) {
+    updateState("error", "No audio captured — check mic permission / SoX");
+    return;
   }
 
   try {
@@ -94,10 +129,21 @@ async function stopRecording() {
 
     updateState('cleaning');
     const apiKey = process.env.GEMINI_API_KEY;
+
+    // Optional: write clipboard context for personalized feature
+    const currentClipboard = clipboard.readText();
+    if (currentClipboard) {
+      try {
+        fs.writeFileSync(path.join(__dirname, 'clipboard_context.txt'), currentClipboard.slice(0, 1000));
+      } catch (e) {
+        console.error("Failed to write clipboard_context.txt", e);
+      }
+    }
+
     const cleanedText = await cleanText(rawTranscript, apiKey);
 
     // Copy to clipboard
-    const previousClipboard = clipboard.readText();
+    const previousClipboard = currentClipboard;
     clipboard.writeText(cleanedText);
 
     updateState('done');

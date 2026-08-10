@@ -5,7 +5,9 @@ FlowType is a prototype voice-dictation desktop app. Speak naturally, and get cl
 ## Features
 - Press `F8` to toggle recording. (Note: Electron's global shortcuts only fire on keydown, so a press-to-toggle approach is used instead of hold-to-talk for this prototype without requiring native C++ modules).
 - Uses a local `whisper.cpp` binary for fast, free speech-to-text.
-- Uses Google's Gemini API to clean up the transcript (removes filler words, fixes punctuation).
+- Cleans up transcripts using either the cloud-based Google Gemini API or a completely local, offline **Qwen2.5-3B-Instruct** model (automatically downloaded on first run).
+- **Personalized Lexicon (`lexicon.json`)**: Allows you to teach the AI specific acronyms, proper nouns, and unique vocabulary so it spells your words perfectly every time.
+- **Clipboard Context**: Automatically analyzes the text currently in your clipboard to improve spelling and capitalization context before dictating.
 - Automatically pastes the cleaned text at your cursor's current position.
 - Minimal floating UI overlay to show recording status.
 
@@ -70,12 +72,18 @@ Still inside the `whisper.cpp` directory, download the base English model:
    npm install
    ```
 
-2. Set up your API key:
+2. Configuration (`.env` file):
    - Copy `.env.example` to `.env`
-   - Add your Gemini API key to the `.env` file under `GEMINI_API_KEY`.
-   *(Note: Storing secrets in a `.env` file is fine for a local prototype, but requires a proper secrets manager before any real distribution).*
+   - You can choose to run the transcript cleanup either locally (offline) or in the cloud.
+   - **Local Mode (Offline)**: Set `USE_LOCAL_LLM=true` in the `.env` file. The app will automatically securely download a 2GB Qwen2.5 model to the `models/` folder on its first launch. No internet connection or API keys are required for this mode!
+   - **Cloud Mode**: Set `USE_LOCAL_LLM=false` and provide your Google Gemini API key via `GEMINI_API_KEY`.
 
-3. Run the app:
+3. Configure your Personalized Dictionary (Optional):
+   - Create or edit `lexicon.json` in the root folder.
+   - Example format: `{"API": "Application Programming Interface", "ReactJS": "React"}`
+   - The AI will use this as a spelling authority for industry jargon and specific names you use.
+
+4. Run the app:
    ```bash
    npm run build:ui
    npm start

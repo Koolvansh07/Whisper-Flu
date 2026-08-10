@@ -1,6 +1,6 @@
 const path = require('path');
 const fs = require('fs');
-const https = require('https');
+const axios = require('axios');
 
 let llamaInstance = null;
 let llamaModel = null;
@@ -17,37 +17,40 @@ async function downloadModel() {
   }
 
   if (fs.existsSync(MODEL_PATH)) {
-    return MODEL_PATH;
+    const stats = fs.statSync(MODEL_PATH);
+    // Qwen2.5-3B-Instruct Q4_K_M is ~2GB. If it's less than 1GB, it's corrupted.
+    if (stats.size > 1024 * 1024 * 1024) { 
+      return MODEL_PATH;
+    } else {
+      console.log("Existing model file seems corrupted or incomplete, deleting...");
+      fs.unlinkSync(MODEL_PATH);
+    }
   }
 
-  console.log(`Downloading local LLM model to ${MODEL_PATH}...`);
-  return new Promise((resolve, reject) => {
-    const file = fs.createWriteStream(MODEL_PATH);
-    https.get(MODEL_URL, (response) => {
-      if (response.statusCode === 301 || response.statusCode === 302) {
-        // Handle redirect
-        https.get(response.headers.location, (res) => {
-          res.pipe(file);
-          file.on('finish', () => {
-            file.close();
-            console.log('Download complete.');
-            resolve(MODEL_PATH);
-          });
-        }).on('error', (err) => {
-          fs.unlink(MODEL_PATH, () => reject(err));
-        });
-      } else {
-        response.pipe(file);
-        file.on('finish', () => {
-          file.close();
-          console.log('Download complete.');
-          resolve(MODEL_PATH);
-        });
-      }
-    }).on('error', (err) => {
-      fs.unlink(MODEL_PATH, () => reject(err));
+  console.log(`Downloading local LLM model to ${MODEL_PATH}... (This might take a while)`);
+  
+  try {
+    const response = await axios({
+      url: MODEL_URL,
+      method: 'GET',
+      responseType: 'stream'
     });
-  });
+
+    return new Promise((resolve, reject) => {
+      const file = fs.createWriteStream(MODEL_PATH);
+      response.data.pipe(file);
+      file.on('finish', () => {
+        file.close();
+        console.log('Download complete.');
+        resolve(MODEL_PATH);
+      });
+      file.on('error', (err) => {
+        fs.unlink(MODEL_PATH, () => reject(err));
+      });
+    });
+  } catch (error) {
+    throw new Error(`Failed to download model: ${error.message}`);
+  }
 }
 
 async function getLlamaSession() {

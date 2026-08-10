@@ -2,6 +2,8 @@ node_modules
 *.wav
 whisper.cpp/build/
 whisper.cpp/models/
+models/
+clipboard_context.txt
 .env
 dist-react/
 dist/
