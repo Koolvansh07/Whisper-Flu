@@ -7,3 +7,6 @@ clipboard_context.txt
 .env
 dist-react/
 dist/
+whisperflu_dist/
+llama.cpp/
+
