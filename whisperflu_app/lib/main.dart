@@ -293,7 +293,10 @@ public class WaveIn {
   }
 
   Future<String> _transcribeAudio() async {
-    String modelPath = '$_projectRoot\\whisper.cpp\\models\\ggml-base.en.bin';
+    String modelPath = '$_projectRoot\\whisper.cpp\\models\\ggml-base.bin';
+    if (!File(modelPath).existsSync()) {
+      modelPath = '$_projectRoot\\whisper.cpp\\models\\ggml-base.en.bin';
+    }
     
     final possibleExes = [
       '$_projectRoot\\whisper.cpp\\build\\bin\\whisper-cli.exe',
@@ -391,9 +394,9 @@ CORE RULES:
 
 9. If the transcript is ambiguous between two reasonable interpretations, default to the most literal one, but silently resolve minor STT noise (homophones, filler) without asking for clarification — you have no way to ask.
 
-10. USER LEXICON: If a `<USER_LEXICON>` block is provided, it contains a list of specific spelling replacements or expansions (e.g. "ReactJS -> React"). You MUST apply these exact replacements whenever the target word or phrase appears in the text. Treat the lexicon as the absolute spelling authority.
+10. USER LEXICON: If a `<USER_LEXICON>` block is provided, it contains a list of specific spelling replacements or expansions (e.g. "ReactJS -> React"). You MUST apply these exact replacements whenever the target word or phrase appears in the text. Treat the lexicon as the absolute spelling authority. IMPORTANT: NEVER include the lexicon rules or the <USER_LEXICON> tags in your output.
 
-OUTPUT: Return only the final cleaned text. No preamble, no explanation, no meta-commentary.''';
+OUTPUT: Return only the final cleaned text. No preamble, no explanation, no meta-commentary. DO NOT repeat the prompt or the lexicon back to the user.''';
 
     final prompt = '''Here is the raw transcript to clean:
 
