@@ -149,15 +149,41 @@ class _TranscriptionOverlayState extends State<TranscriptionOverlay> {
 
   Future<void> _initHotkeys() async {
     print('Initializing hotkeys...');
-    HotKey f8 = HotKey(
-      key: LogicalKeyboardKey.f8,
+    
+    String hotkeyStr = 'controlRight';
+    try {
+      final envFile = File('$_projectRoot\\.env');
+      if (envFile.existsSync()) {
+        final lines = envFile.readAsLinesSync();
+        for (var line in lines) {
+          if (line.startsWith('HOTKEY=')) {
+            hotkeyStr = line.substring('HOTKEY='.length).trim();
+          }
+        }
+      }
+    } catch (_) {}
+
+    LogicalKeyboardKey keyToRegister = LogicalKeyboardKey.controlRight;
+    if (hotkeyStr == 'f8') {
+      keyToRegister = LogicalKeyboardKey.f8;
+    } else if (hotkeyStr == 'altLeft') {
+      keyToRegister = LogicalKeyboardKey.altLeft;
+    } else if (hotkeyStr == 'altRight') {
+      keyToRegister = LogicalKeyboardKey.altRight;
+    } else if (hotkeyStr == 'controlLeft') {
+      keyToRegister = LogicalKeyboardKey.controlLeft;
+    }
+
+    HotKey hotKey = HotKey(
+      key: keyToRegister,
       modifiers: [],
       scope: HotKeyScope.system,
     );
+    
     await hotKeyManager.register(
-      f8,
-      keyDownHandler: (hotKey) {
-        print('F8 pressed!');
+      hotKey,
+      keyDownHandler: (hk) {
+        print('Hotkey pressed!');
         if (!_isRecording) {
           _startRecording();
         } else {
@@ -165,7 +191,7 @@ class _TranscriptionOverlayState extends State<TranscriptionOverlay> {
         }
       },
     );
-    print('Hotkey F8 registered.');
+    print('Hotkey registered.');
   }
 
   void _updateState(String status, [String message = '']) {
@@ -473,6 +499,7 @@ $rawTranscript
     String currentMic = 'default';
     String currentApiKey = '';
     bool currentUseLocal = false;
+    String currentHotkey = 'controlRight';
     try {
       final envFile = File('$_projectRoot\\.env');
       if (envFile.existsSync()) {
@@ -484,6 +511,8 @@ $rawTranscript
             currentApiKey = line.substring('GEMINI_API_KEY='.length).trim();
           } else if (line.startsWith('USE_LOCAL_LLM=')) {
             currentUseLocal = line.substring('USE_LOCAL_LLM='.length).trim() == 'true';
+          } else if (line.startsWith('HOTKEY=')) {
+            currentHotkey = line.substring('HOTKEY='.length).trim();
           }
         }
       }
@@ -491,7 +520,7 @@ $rawTranscript
 
     // Expand the window temporarily so the dialog fits
     Size prevSize = await windowManager.getSize();
-    await windowManager.setSize(const Size(450, 480));
+    await windowManager.setSize(const Size(450, 550));
     
     if (!mounted) return;
     
@@ -594,6 +623,36 @@ public class WaveIn {
                         }
                       },
                     ),
+                    const SizedBox(height: 15),
+                    const Text(
+                      'Recording Hotkey:',
+                      style: TextStyle(color: Colors.white70),
+                    ),
+                    const SizedBox(height: 10),
+                    DropdownButtonFormField<String>(
+                      value: currentHotkey,
+                      dropdownColor: Colors.grey[850],
+                      isExpanded: true,
+                      style: const TextStyle(color: Colors.white),
+                      decoration: const InputDecoration(
+                        enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: Colors.white24)),
+                        focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: Colors.blue)),
+                      ),
+                      items: const [
+                        DropdownMenuItem(value: 'controlRight', child: Text('Right Ctrl')),
+                        DropdownMenuItem(value: 'altLeft', child: Text('Left Alt')),
+                        DropdownMenuItem(value: 'altRight', child: Text('Right Alt')),
+                        DropdownMenuItem(value: 'controlLeft', child: Text('Left Ctrl')),
+                        DropdownMenuItem(value: 'f8', child: Text('F8')),
+                      ],
+                      onChanged: (String? newValue) {
+                        if (newValue != null) {
+                          setState(() {
+                            currentHotkey = newValue;
+                          });
+                        }
+                      },
+                    ),
                     const SizedBox(height: 20),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -658,8 +717,12 @@ public class WaveIn {
                       updateOrAdd('SOX_MIC', selectedMic);
                       updateOrAdd('USE_LOCAL_LLM', selectedUseLocal.toString());
                       updateOrAdd('GEMINI_API_KEY', apiKeyController.text.trim());
+                      updateOrAdd('HOTKEY', currentHotkey);
 
                       envFile.writeAsStringSync(lines.join('\n') + '\n');
+                      
+                      hotKeyManager.unregisterAll();
+                      _initHotkeys();
                     } catch (e) {
                       print('Failed to save settings: \$e');
                     }

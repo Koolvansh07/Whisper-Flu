@@ -13,7 +13,7 @@ If you just want to use the app without messing with the code:
 4. An interactive Settings dialog can be opened by clicking the microphone icon. You can set up your local model or paste your Gemini API key there!
 
 ## Features
-- Press `F8` to toggle recording. 
+- Press `Left Alt` to toggle recording. 
 - Uses a local `whisper.cpp` binary for fast, free speech-to-text.
 - Cleans up transcripts using either the cloud-based Google Gemini API or a completely local, offline **Qwen2.5-3B-Instruct** model running via `llama-server.exe`.
 - **Auto-Download AI**: If you toggle on Local AI but don't have the model downloaded yet, the app will securely download it in the background for you automatically!
