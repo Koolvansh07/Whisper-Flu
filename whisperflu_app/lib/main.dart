@@ -150,7 +150,7 @@ class _TranscriptionOverlayState extends State<TranscriptionOverlay> {
   Future<void> _initHotkeys() async {
     print('Initializing hotkeys...');
     
-    String hotkeyStr = 'controlRight';
+    String hotkeyStr = 'f8';
     try {
       final envFile = File('$_projectRoot\\.env');
       if (envFile.existsSync()) {
@@ -163,15 +163,15 @@ class _TranscriptionOverlayState extends State<TranscriptionOverlay> {
       }
     } catch (_) {}
 
-    LogicalKeyboardKey keyToRegister = LogicalKeyboardKey.controlRight;
-    if (hotkeyStr == 'f8') {
-      keyToRegister = LogicalKeyboardKey.f8;
-    } else if (hotkeyStr == 'altLeft') {
-      keyToRegister = LogicalKeyboardKey.altLeft;
-    } else if (hotkeyStr == 'altRight') {
-      keyToRegister = LogicalKeyboardKey.altRight;
-    } else if (hotkeyStr == 'controlLeft') {
-      keyToRegister = LogicalKeyboardKey.controlLeft;
+    LogicalKeyboardKey keyToRegister = LogicalKeyboardKey.f8;
+    if (hotkeyStr == 'f9') {
+      keyToRegister = LogicalKeyboardKey.f9;
+    } else if (hotkeyStr == 'f10') {
+      keyToRegister = LogicalKeyboardKey.f10;
+    } else if (hotkeyStr == 'insert') {
+      keyToRegister = LogicalKeyboardKey.insert;
+    } else if (hotkeyStr == 'printScreen') {
+      keyToRegister = LogicalKeyboardKey.printScreen;
     }
 
     HotKey hotKey = HotKey(
@@ -499,7 +499,7 @@ $rawTranscript
     String currentMic = 'default';
     String currentApiKey = '';
     bool currentUseLocal = false;
-    String currentHotkey = 'controlRight';
+    String currentHotkey = 'f8';
     try {
       final envFile = File('$_projectRoot\\.env');
       if (envFile.existsSync()) {
@@ -639,11 +639,11 @@ public class WaveIn {
                         focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: Colors.blue)),
                       ),
                       items: const [
-                        DropdownMenuItem(value: 'controlRight', child: Text('Right Ctrl')),
-                        DropdownMenuItem(value: 'altLeft', child: Text('Left Alt')),
-                        DropdownMenuItem(value: 'altRight', child: Text('Right Alt')),
-                        DropdownMenuItem(value: 'controlLeft', child: Text('Left Ctrl')),
                         DropdownMenuItem(value: 'f8', child: Text('F8')),
+                        DropdownMenuItem(value: 'f9', child: Text('F9')),
+                        DropdownMenuItem(value: 'f10', child: Text('F10')),
+                        DropdownMenuItem(value: 'insert', child: Text('Insert')),
+                        DropdownMenuItem(value: 'printScreen', child: Text('Print Screen')),
                       ],
                       onChanged: (String? newValue) {
                         if (newValue != null) {
