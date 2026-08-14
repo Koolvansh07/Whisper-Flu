@@ -101,8 +101,35 @@ class _TranscriptionOverlayState extends State<TranscriptionOverlay> {
     if (useLocal == 'true') {
       print('Starting local LLM server...');
       String serverExe = '$_projectRoot\\llama.cpp\\llama-server.exe';
+      
+      final modelsDir = Directory('$_projectRoot\\models');
+      if (!modelsDir.existsSync()) {
+        modelsDir.createSync(recursive: true);
+      }
+      
       String modelPath = '$_projectRoot\\models\\qwen2.5-3b-instruct-q4_k_m.gguf';
       
+      if (!File(modelPath).existsSync()) {
+        print('Downloading Qwen local model...');
+        _updateState('downloading', 'Downloading Local AI (2GB)...');
+        try {
+          final result = await Process.run('powershell.exe', [
+            '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command',
+            'Start-BitsTransfer -Source "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3b-instruct-q4_k_m.gguf" -Destination "$modelPath"'
+          ]);
+          if (result.exitCode != 0) {
+            print('Failed to download model: ${result.stderr}');
+            _updateState('error', 'Download Failed');
+            return;
+          }
+          _updateState('idle', 'Ready');
+        } catch (e) {
+          print('Download exception: $e');
+          _updateState('error', 'Download Error');
+          return;
+        }
+      }
+
       if (File(serverExe).existsSync() && File(modelPath).existsSync()) {
         try {
           _llamaServerProcess = await Process.start(serverExe, [
@@ -664,6 +691,7 @@ public class WaveIn {
         break;
       case 'transcribing':
       case 'cleaning':
+      case 'downloading':
         bgColor = Colors.blue.withOpacity(0.9);
         icon = Icons.hourglass_empty;
         break;
