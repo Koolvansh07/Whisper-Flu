@@ -293,10 +293,7 @@ public class WaveIn {
   }
 
   Future<String> _transcribeAudio() async {
-    String modelPath = '$_projectRoot\\whisper.cpp\\models\\ggml-base.bin';
-    if (!File(modelPath).existsSync()) {
-      modelPath = '$_projectRoot\\whisper.cpp\\models\\ggml-base.en.bin';
-    }
+    String modelPath = '$_projectRoot\\whisper.cpp\\models\\ggml-base.en.bin';
     
     final possibleExes = [
       '$_projectRoot\\whisper.cpp\\build\\bin\\whisper-cli.exe',
