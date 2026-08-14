@@ -7,15 +7,16 @@ It was originally built with Electron and Node.js but has been fully rewritten i
 ## 🚀 Just want to use the app? (No setup required)
 
 If you just want to use the app without messing with the code:
-1. Download or clone this repository.
-2. Open the `whisperflu_dist` folder.
-3. Double-click `whisperflu_app.exe` to run the app.
+1. **[Download the latest v1.0.0 Release ZIP here!](https://github.com/Koolvansh07/Whisper-Flu/releases/latest)**
+2. Extract the ZIP file to any folder.
+3. Open the `whisperflu_dist` folder and double-click `whisperflu_app.exe` to run the app.
 4. An interactive Settings dialog can be opened by clicking the microphone icon. You can set up your local model or paste your Gemini API key there!
 
 ## Features
 - Press `F8` to toggle recording. 
 - Uses a local `whisper.cpp` binary for fast, free speech-to-text.
 - Cleans up transcripts using either the cloud-based Google Gemini API or a completely local, offline **Qwen2.5-3B-Instruct** model running via `llama-server.exe`.
+- **Auto-Download AI**: If you toggle on Local AI but don't have the model downloaded yet, the app will securely download it in the background for you automatically!
 - **Personalized Lexicon (`lexicon.json`)**: Allows you to teach the AI specific acronyms, proper nouns, and unique vocabulary so it spells your words perfectly every time.
 - Automatically pastes the cleaned text at your cursor's current position.
 - Frameless, transparent floating UI overlay on the bottom right of your screen.
